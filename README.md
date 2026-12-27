@@ -1,27 +1,18 @@
-# AI Research Assistant
+# Nexus RAG · Document research assistant
 
-> **A modern, production-oriented platform for multi-document research, semantic retrieval, and autonomous agentic synthesis.**
+Ask a question across a collection of documents, compare sources and inspect the passages behind each answer. Nexus RAG supports PDF, DOCX, Markdown, CSV, XLSX and JSON files.
 
----
+[Architecture](#4-architecture) · [Local setup](#5-local-development--getting-started) · [Roadmap](#7-development-roadmap)
 
-## 1. Description
+## 1. Research workflow
 
-The **AI Research Assistant** is a full-stack, portfolio-grade system designed to empower researchers and knowledge workers to ingest diverse documents (PDFs, DOCX, Markdown, CSV, XLSX, JSON), index semantic knowledge, perform grounded retrieval-augmented generation (RAG) with precise citations, compare complex studies, and execute autonomous multi-step research tasks with LangGraph.
+1. Upload documents and index their contents for semantic search.
+2. Retrieve relevant passages across files and generate answers with citations.
+3. Use LangGraph to break a research question into smaller tasks and compare findings.
 
----
+## 2. Reliability
 
-## 2. Current Status
-
-> [!NOTE]
-> **Current Phase: Stage 69 — Production Reliability, SRE & Disaster Recovery Complete.**
->
-> The production RAG platform features comprehensive SRE monitoring, automated dependency failure degradation, and disaster recovery runbooks:
->
-> - **SLO Targets & Operational Reliability Monitoring** ([`reliability.py`](file:///C:/Users/Mahesh%20Karki/Downloads/Mahesh/AI%20Research%20Assistant/backend/app/core/reliability.py)): Automated calculation of SLIs/SLOs (`99.5%` API Availability, `P95 < 2000ms`), alert management (`AlertManager`), and automated worker retry self-healing.
-> - **Graceful Dependency Failure Handling**: Fallback routing across LLM providers, bounded exponential backoff retries, and strict isolation for PostgreSQL, Qdrant vector storage, and NetworkX graph stores.
-> - **Comprehensive Test Suite & Evaluation**: 189 backend unit & integration tests passing with 0 failures (`pytest -v`), 100% evaluation pass rate (`run_eval.py`).
-
----
+The backend includes [service monitoring](backend/app/core/reliability.py), bounded retries and fallback routing across model providers. The availability and latency thresholds in the code are service targets. See the local development section for test commands.
 
 ## 3. Technology Stack
 
@@ -90,8 +81,8 @@ Browser (User)
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd "AI Research Assistant"
+git clone https://github.com/Maheshkarkii/nexus-rag.git
+cd nexus-rag
 ```
 
 ---
@@ -310,4 +301,4 @@ Future stages will incrementally deliver production-grade AI capabilities:
 
 ## 8. License
 
-Distributed under the MIT License. See [`LICENSE`](file:///C:/Users/Mahesh%20Karki/Downloads/Mahesh/AI%20Research%20Assistant/LICENSE) for more information.
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
