@@ -3,9 +3,14 @@ services:
     name: nexus-rag-backend
     runtime: python
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    buildCommand: bash build-render.sh
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/health
     envVars:
+      - key: INFERENCE_BACKEND
+        value: onnx
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
       - key: PYTHONUNBUFFERED
         value: "1"
       - key: APP_ENV

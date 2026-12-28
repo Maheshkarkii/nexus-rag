@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import uuid
 from typing import Any
@@ -52,7 +53,7 @@ class RetrievalService:
                 )
 
         # 3. Generate query vector embedding using the configured model
-        query_vector = embedding_service.embed_text(query)
+        query_vector = await asyncio.to_thread(embedding_service.embed_text, query)
         if not query_vector:
             raise BadRequestException("Failed to generate embedding for the search query.")
 

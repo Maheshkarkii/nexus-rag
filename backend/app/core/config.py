@@ -222,6 +222,7 @@ class Settings(BaseSettings):
     CONVERSATION_HISTORY_LIMIT: int = 10
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
+    INFERENCE_BACKEND: Literal["torch", "onnx"] = "torch"
     EMBEDDING_DEVICE: str = "auto"
     EMBEDDING_BATCH_SIZE: int = 32
     EMBEDDING_NORMALIZE: bool = True

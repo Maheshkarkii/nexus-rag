@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import re
 import uuid
@@ -112,7 +113,8 @@ class RetrievalPipeline:
 
         # 5. Rerank top candidates using CrossEncoder
         rerank_k = min(settings.RERANK_K, len(fused_candidates))
-        reranked = reranking_service.rerank(
+        reranked = await asyncio.to_thread(
+            reranking_service.rerank,
             query=query,
             candidates=fused_candidates[:rerank_k],
             top_k=rerank_k,
@@ -242,7 +244,8 @@ class RetrievalPipeline:
 
         for doc_id, chunks in grouped.items():
             if chunks:
-                grouped[doc_id] = reranking_service.rerank(
+                grouped[doc_id] = await asyncio.to_thread(
+                    reranking_service.rerank,
                     query=query,
                     candidates=chunks,
                     top_k=len(chunks),

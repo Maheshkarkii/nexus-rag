@@ -29,6 +29,7 @@ class EmbeddingService:
         normalize: bool | None = None,
     ) -> None:
         settings = get_settings()
+        self._onnx = settings.INFERENCE_BACKEND == "onnx"
         self.model_name = model_name or settings.EMBEDDING_MODEL_NAME
         self.config_device = device or settings.EMBEDDING_DEVICE
         self.batch_size = batch_size or settings.EMBEDDING_BATCH_SIZE
@@ -74,6 +75,14 @@ class EmbeddingService:
 
     def load_model(self):
         """Load and cache the SentenceTransformer model weights once with memory guardrails."""
+        if self._onnx:
+            from app.services.onnx_cpu import load
+
+            model = load("embedding", self.model_name)
+            self._resolved_device = "cpu"
+            self._dimension = 384
+            return model
+
         if self._model is not None:
             return self._model
 
@@ -112,6 +121,10 @@ class EmbeddingService:
             return []
 
         model = self.load_model()
+        if self._onnx:
+            from app.services.onnx_cpu import embed
+
+            return embed(model, text)
         if model == "fallback_lightweight":
             return self._fallback_embed(text)
 
@@ -140,6 +153,10 @@ class EmbeddingService:
             return []
 
         model = self.load_model()
+        if self._onnx:
+            from app.services.onnx_cpu import embed
+
+            return [embed(model, t) for t in valid_texts]
         if model == "fallback_lightweight":
             return [self._fallback_embed(t) for t in valid_texts]
 
@@ -199,12 +216,12 @@ class EmbeddingService:
         texts = [c.text for c in chunks]
         
         # 5. Load model and get dimensions
-        dimension = self.get_dimension()
+        import asyncio
+
+        dimension = await asyncio.to_thread(self.get_dimension)
         
         # 6. Generate embeddings non-blocking in worker thread
         try:
-            import asyncio
-
             embed_start = time.perf_counter()
             logger.info(f"Generating embeddings for {len(texts)} chunks of doc {document_id} using {self.model_name}")
             vectors = await asyncio.to_thread(self.embed_batch, texts)
