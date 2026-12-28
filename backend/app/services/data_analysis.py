@@ -1,11 +1,14 @@
+from __future__ import annotations
+
 import json
 import logging
 import os
 import re
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import pandas as pd
+if TYPE_CHECKING:
+    import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -119,6 +122,8 @@ class DataAnalysisEngine:
     @staticmethod
     def load_dataframe(storage_path: str, file_ext: str, sheet_name: str | None = None) -> pd.DataFrame:
         """Safely load structured file into pandas DataFrame."""
+        import pandas as pd
+
         if not os.path.exists(storage_path):
             raise FileNotFoundError(f"File at '{storage_path}' does not exist.")
 

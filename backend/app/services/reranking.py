@@ -16,6 +16,7 @@ class RerankingService:
         batch_size: int | None = None,
     ) -> None:
         settings = get_settings()
+        self._onnx = settings.INFERENCE_BACKEND == "onnx"
         self.model_name = model_name or settings.RERANKER_MODEL_NAME
         self.config_device = device or settings.EMBEDDING_DEVICE  # Reuse embedding device setting
         self.batch_size = batch_size or settings.RERANKER_BATCH_SIZE
@@ -44,6 +45,13 @@ class RerankingService:
 
     def load_model(self):
         """Load and cache the CrossEncoder model weights."""
+        if self._onnx:
+            from app.services.onnx_cpu import load
+
+            model = load("ranking", self.model_name)
+            self._resolved_device = "cpu"
+            return model
+
         if self._model is not None:
             return self._model
 
@@ -77,7 +85,12 @@ class RerankingService:
 
         try:
             logger.info(f"Rerank predicting {len(pairs)} candidates for query length {len(query)}")
-            scores = model.predict(pairs, batch_size=self.batch_size)
+            if self._onnx:
+                from app.services.onnx_cpu import predict
+
+                scores = predict(model, pairs)
+            else:
+                scores = model.predict(pairs, batch_size=self.batch_size)
             
             if hasattr(scores, "tolist"):
                 scores = scores.tolist()
